@@ -13,6 +13,8 @@ export type Region = {
   abbr: string;
   /** Exact number of counties. Startup checks the lists below against it. */
   countyCount: number;
+  /** Replaces "{county} County, {name}, USA" for counties the geocoder gets wrong. */
+  locationQueries?: Record<string, string>;
   /** Per-county result cap (maxCrawledPlacesPerSearch) by tier. */
   tiers: Record<TierName, { cap: number; counties: string[] }>;
   /** Counties run in this order inside each batch. */

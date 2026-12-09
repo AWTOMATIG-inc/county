@@ -5,7 +5,8 @@ import { PASSES, slugOf } from "@/config/scrape.config";
 export const isDryRun = () => process.env.DRY_RUN === "1";
 
 /** Dry runs get their own folder so fake data can never mix with real data. */
-export const baseRoot = () => path.join(process.cwd(), "data", ...(isDryRun() ? ["dry-run"] : []));
+const dataBase = () => process.env.DATA_DIR || path.join(process.cwd(), "data");
+export const baseRoot = () => path.join(dataBase(), ...(isDryRun() ? ["dry-run"] : []));
 
 /** Each state keeps its progress, CSVs, raw items and log in data/{state}/. Keys are shared. */
 export const dataRoot = (region: string) => path.join(baseRoot(), region);

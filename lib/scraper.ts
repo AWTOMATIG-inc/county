@@ -43,7 +43,7 @@ export const TERMINAL_STATUSES = ["SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"]
 export function buildActorInput(pass: PassConfig, region: Region, county: string, cap: number) {
   return {
     searchStringsArray: pass.searchTerms,
-    locationQuery: `${county} County, ${region.name}, USA`,
+    locationQuery: region.locationQueries?.[county] ?? `${county} County, ${region.name}, USA`,
     maxCrawledPlacesPerSearch: cap,
     language: "en",
     countryCode: "us",

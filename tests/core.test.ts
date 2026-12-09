@@ -16,6 +16,10 @@ import { buildActorInput } from "@/lib/scraper";
 const NY = getRegion("new-york");
 const AR = getRegion("arkansas");
 const FL = getRegion("florida");
+const RI = getRegion("rhode-island");
+const DE = getRegion("delaware");
+const MI = getRegion("michigan");
+const CO = getRegion("colorado");
 
 /** [large, mid, small] counts in one batch. */
 const sizes = (r: Region, b: number) =>
@@ -26,7 +30,7 @@ const sizes = (r: Region, b: number) =>
 describe("config", () => {
   it("validates every state", () => {
     expect(() => validateConfig()).not.toThrow();
-    expect(REGIONS.map((r) => r.slug)).toEqual(["new-york", "arkansas", "florida"]);
+    expect(REGIONS.map((r) => r.slug)).toEqual(["new-york", "arkansas", "florida", "rhode-island", "delaware", "michigan", "colorado", "arizona"]);
   });
 
   it("New York keeps its 62 counties and original batch split", () => {
@@ -52,6 +56,44 @@ describe("config", () => {
     expect([FL.tiers.large.cap, FL.tiers.mid.cap, FL.tiers.small.cap]).toEqual([400, 150, 60]);
     expect(buildActorInput(PASSES[1], FL, "Miami-Dade", 400).locationQuery).toBe(
       "Miami-Dade County, Florida, USA",
+    );
+  });
+
+  it("Rhode Island has 5 counties in batches of 2/2/1", () => {
+    expect(new Set(allCounties(RI)).size).toBe(5);
+    expect(RI.batches[1].length).toBe(2);
+    expect(RI.batches[2].length).toBe(2);
+    expect(RI.batches[3].length).toBe(1);
+    expect([RI.tiers.large.cap, RI.tiers.mid.cap, RI.tiers.small.cap]).toEqual([150, 100, 60]);
+    expect(buildActorInput(PASSES[1], RI, "Providence", 150).locationQuery).toBe(
+      "Providence County, Rhode Island, USA",
+    );
+  });
+
+  it("Delaware has 3 counties, one per batch", () => {
+    expect(new Set(allCounties(DE)).size).toBe(3);
+    expect([1, 2, 3].map((b) => DE.batches[b].length)).toEqual([1, 1, 1]);
+    expect(buildActorInput(PASSES[1], DE, "New Castle", 150).locationQuery).toBe(
+      "New Castle County, Delaware, USA",
+    );
+  });
+
+  it("Colorado has 64 counties in batches of 22/21/21, with two location overrides", () => {
+    expect(new Set(allCounties(CO)).size).toBe(64);
+    expect([1, 2, 3].map((b) => CO.batches[b].length)).toEqual([22, 21, 21]);
+    const query = (county: string) => buildActorInput(PASSES[1], CO, county, 60).locationQuery;
+    expect(query("Denver")).toBe("Denver, Colorado, USA");
+    expect(query("Broomfield")).toBe("Broomfield, Colorado, USA");
+    expect(query("El Paso")).toBe("El Paso County, Colorado, USA");
+  });
+
+  it("Michigan has 83 counties in batches of 28/27/28", () => {
+    expect(new Set(allCounties(MI)).size).toBe(83);
+    expect([1, 2, 3].map((b) => MI.batches[b].length)).toEqual([28, 27, 28]);
+    expect([MI.tiers.large.cap, MI.tiers.mid.cap, MI.tiers.small.cap]).toEqual([400, 150, 60]);
+    expect(MI.batches[1]).toContain("Alcona");
+    expect(buildActorInput(PASSES[1], MI, "St. Clair", 150).locationQuery).toBe(
+      "St. Clair County, Michigan, USA",
     );
   });
 

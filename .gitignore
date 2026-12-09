@@ -12,3 +12,7 @@ backup-*.zip
 
 # Local notes (holds API tokens)
 some.txt
+
+# VPS-only deploy tooling
+/deploy.sh
+.next.prev/
