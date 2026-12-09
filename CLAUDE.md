@@ -172,3 +172,12 @@ moved from `data/` into `data/new-york/` on 2026-11-10, with a full backup in
 - A real `hit-cap`. No county in New York or Arkansas reached its cap. The closest was
   Pulaski, AR, with 126 of 200.
 - A real failed run. All 137 county runs so far succeeded on the first attempt.
+
+## Hosting (VPS, since 2026-12-09)
+
+- Live at https://scraper.awlabs.online, behind Nginx basic auth (user `awtomatig`, password file `/etc/nginx/.htpasswd-county`). `/hooks/` is outside the password so GitHub can reach it.
+- VPS: `/home/khalidh/county`, PM2 name `county`, port 3013, **one instance only** (the runner lives on `globalThis`).
+- Storage is still files: `data/` and `.env` on the VPS disk, no database. Both are gitignored, so a deploy never touches them. `DATA_DIR` env can move the data folder.
+- Push to `main` triggers the GitHub webhook `deploy-county`, which runs `deploy.sh` (git pull, build, `pm2 restart county`). Only push while no job is running.
+- Keys live in `/home/khalidh/county/.env` on the VPS. Add them over SSH, then click Resume. Editing `.env` on the PC does nothing for the VPS.
+- New state: add `config/regions/<state>.ts`, register it in `REGIONS`, `npm test`, push. The VPS rebuilds by itself.
