@@ -10,7 +10,7 @@ import {
 } from "@/config/regions";
 import { PASSES, maxChargeUsd, pricePerPlaceUsd, slugOf, validateConfig } from "@/config/scrape.config";
 import { cleanItems, placeIdsFromCsv, toCsv, CSV_HEADERS } from "@/lib/clean";
-import { isKeyError, parseKeys } from "@/lib/keys";
+import { addKeyToText, isKeyError, parseKeys, removeKeyFromText } from "@/lib/keys";
 import { buildActorInput } from "@/lib/scraper";
 
 const NY = getRegion("new-york");
@@ -175,6 +175,32 @@ describe("keys", () => {
     expect(isKeyError(undefined, "platform-feature-disabled")).toBe(true);
     expect(isKeyError(500, "Server error")).toBe(false);
     expect(isKeyError(400, "Input is not valid")).toBe(false);
+  });
+});
+
+describe("adding and removing keys", () => {
+  const file = "a - apify_api_aaa1111\r\nDRY_RUN=1\r\nb - apify_api_bbb2222";
+
+  it("adds a key as the last line, keeping other lines and CRLF", () => {
+    const out = addKeyToText(file, "c", "apify_api_ccc3333");
+    expect(out).toBe(`${file}\r\nc - apify_api_ccc3333\r\n`);
+    expect(parseKeys(out).map((k) => k.name)).toEqual(["a", "b", "c"]);
+  });
+
+  it("works on an empty file", () => {
+    expect(addKeyToText("", "x", "apify_api_xxx9999")).toBe("x - apify_api_xxx9999\n");
+  });
+
+  it("rejects bad names, bad tokens, duplicates and last-4 clashes", () => {
+    expect(() => addKeyToText(file, "", "apify_api_ccc3333")).toThrow();
+    expect(() => addKeyToText(file, "c", "not-a-token")).toThrow();
+    expect(() => addKeyToText(file, "c", "apify_api_aaa1111")).toThrow(/already/);
+    expect(() => addKeyToText(file, "c", "apify_api_zzz1111")).toThrow(/last 4/);
+  });
+
+  it("removes only the matching key line", () => {
+    expect(removeKeyFromText(file, "2222")).toBe("a - apify_api_aaa1111\r\nDRY_RUN=1\r\n");
+    expect(() => removeKeyFromText(file, "9999")).toThrow(/not found/);
   });
 });
 

@@ -346,10 +346,25 @@ export function Dashboard() {
                       ? new Date(k.resetsAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })
                       : ""}
                   </td>
+                  <td className="pl-2 text-right">
+                    <button
+                      className="text-xs text-red-700 hover:underline disabled:opacity-40"
+                      disabled={job.status !== "idle" || !!busyElsewhere}
+                      title={job.status !== "idle" || busyElsewhere ? "Remove keys when every state is idle" : "Remove this key"}
+                      onClick={() => {
+                        if (window.confirm(`Remove key "${k.name}" (…${k.suffix})? It is deleted from .env.`)) {
+                          void act({ type: "remove-key", suffix: k.suffix });
+                        }
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <AddKeyForm act={act} />
         </Card>
       </section>
 
@@ -579,6 +594,46 @@ function CountyRow({
         </tr>
       )}
     </>
+  );
+}
+
+/** Sends the token to the server once; it is never shown again (only the last 4 characters). */
+function AddKeyForm({ act }: { act: (body: object) => Promise<void> }) {
+  const [name, setName] = useState("");
+  const [token, setToken] = useState("");
+  const [saving, setSaving] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    await act({ type: "add-key", name, token });
+    setSaving(false);
+    setName("");
+    setToken("");
+  };
+  return (
+    <form onSubmit={submit} className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-200 pt-3">
+      <input
+        className="w-28 rounded border border-stone-300 px-1.5 py-1 text-sm"
+        placeholder="Name"
+        value={name}
+        maxLength={40}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <input
+        className="min-w-0 flex-1 rounded border border-stone-300 px-1.5 py-1 font-mono text-xs"
+        type="password"
+        autoComplete="off"
+        placeholder="apify_api_…"
+        value={token}
+        onChange={(e) => setToken(e.target.value)}
+      />
+      <button
+        className="rounded bg-stone-800 px-2.5 py-1 text-sm text-white disabled:opacity-40"
+        disabled={saving || !name.trim() || !token.trim()}
+      >
+        {saving ? "Adding…" : "Add key"}
+      </button>
+    </form>
   );
 }
 
