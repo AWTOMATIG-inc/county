@@ -234,6 +234,14 @@ export function Dashboard() {
             ))}
           </select>
         </label>
+        <div className="flex items-center gap-2">
+          <a className={BUTTON} href="https://outreach.awlabs.online/" target="_blank" rel="noopener noreferrer">
+            Outreach
+          </a>
+          <a className={BUTTON} href="https://track.awlabs.online/" target="_blank" rel="noopener noreferrer">
+            Track
+          </a>
+        </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <button
             className={BUTTON}
