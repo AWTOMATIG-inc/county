@@ -31,7 +31,7 @@ const sizes = (r: Region, b: number) =>
 describe("config", () => {
   it("validates every state", () => {
     expect(() => validateConfig()).not.toThrow();
-    expect(REGIONS.map((r) => r.slug)).toEqual(["new-york", "arkansas", "florida", "rhode-island", "delaware", "michigan", "colorado", "arizona", "alabama"]);
+    expect(REGIONS.map((r) => r.slug)).toEqual(["new-york", "arkansas", "florida", "rhode-island", "delaware", "michigan", "colorado", "arizona", "alabama", "kentucky", "california"]);
   });
 
   it("New York keeps its 62 counties and original batch split", () => {
@@ -55,6 +55,20 @@ describe("config", () => {
     expect([AL.tiers.large.cap, AL.tiers.mid.cap, AL.tiers.small.cap]).toEqual([400, 150, 60]);
     expect(AL.batches[1].includes("Autauga")).toBe(true);
     expect(AL.tiers.small.counties[0]).toBe("Autauga");
+  });
+
+  it("Kentucky and California have the right county counts, caps and a batch 1 test county", () => {
+    const cases: [string, number, number[], string][] = [
+      ["kentucky", 120, [250, 100, 60], "Adair"],
+      ["california", 58, [600, 300, 60], "Alpine"],
+    ];
+    for (const [slug, n, caps, test] of cases) {
+      const r = getRegion(slug);
+      expect(new Set(allCounties(r)).size).toBe(n);
+      expect([r.tiers.large.cap, r.tiers.mid.cap, r.tiers.small.cap]).toEqual(caps);
+      expect(r.tiers.small.counties[0]).toBe(test);
+      expect(r.batches[1].includes(test)).toBe(true);
+    }
   });
 
   it("Florida has 67 counties in batches of 23/22/22", () => {
