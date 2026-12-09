@@ -6,7 +6,7 @@ A local Next.js app (App Router, TypeScript, Tailwind, no database) that runs th
 `compass/crawler-google-places` county by county, one state at a time, in 3 gated batches per
 state, and writes one CSV per county. It started as New York only (brief: `prompt.md`). Since
 2026-11-10 it supports several states, picked with a **State** dropdown in the header.
-New York (62 counties), Arkansas (75) and Florida (67, caps 400/150/60) and Rhode Island (5, caps 150/100/60) and Delaware (3, caps 150/100; both added 2026-11-27) are configured, as are Michigan (83, caps 400/150/60) and Colorado (64, caps 400/150/60; added 2026-12-08), and Arizona (15, caps 700/400/150; added 2026-12-08), and Alabama (67, caps 400/150/60; added 2026-12-09), and Kentucky (120, caps 250/100/60) and California (58, caps 600/300/60; San Francisco uses a `locationQueries` override), both added 2026-12-09. Texas (254) was drafted but is on hold at the user's request.
+New York (62 counties), Arkansas (75) and Florida (67, caps 400/150/60) and Rhode Island (5, caps 150/100/60) and Delaware (3, caps 150/100; both added 2026-11-27) are configured, as are Michigan (83, caps 400/150/60) and Colorado (64, caps 400/150/60; added 2026-12-08), and Arizona (15, caps 700/400/150; added 2026-12-08), and Alabama (67, caps 400/150/60; added 2026-12-09), and Kentucky (120, caps 250/100/60) and California (58, caps 600/300/60; San Francisco uses a `locationQueries` override), both added 2026-12-09, and Maine (16, caps 150/100/60; added 2026-12-09). Texas (254) was drafted but is on hold at the user's request.
 `README.md` covers usage. Current progress lives in Claude's memory, not in this file.
 
 ## Rules
