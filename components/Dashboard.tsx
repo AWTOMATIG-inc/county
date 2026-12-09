@@ -249,7 +249,11 @@ export function Dashboard() {
           >
             Resume
           </button>
-          <a className={BUTTON} href={`/api/download-all?${q}&pass=${pass.n}`}>
+          <a
+            className={BUTTON}
+            href={`/api/download-merged?${q}&pass=${pass.n}`}
+            title={`One CSV with every ${here.name} county, a business in two counties kept once`}
+          >
             Download all
           </a>
         </div>

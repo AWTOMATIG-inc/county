@@ -9,7 +9,7 @@ import {
   type Region,
 } from "@/config/regions";
 import { PASSES, maxChargeUsd, pricePerPlaceUsd, slugOf, validateConfig } from "@/config/scrape.config";
-import { cleanItems, placeIdsFromCsv, toCsv, CSV_HEADERS } from "@/lib/clean";
+import { cleanItems, mergeCsvs, placeIdsFromCsv, toCsv, CSV_HEADERS } from "@/lib/clean";
 import { addKeyToText, isKeyError, parseKeys, removeKeyFromText } from "@/lib/keys";
 import { buildActorInput } from "@/lib/scraper";
 
@@ -175,6 +175,22 @@ describe("keys", () => {
     expect(isKeyError(undefined, "platform-feature-disabled")).toBe(true);
     expect(isKeyError(500, "Server error")).toBe(false);
     expect(isKeyError(400, "Input is not valid")).toBe(false);
+  });
+});
+
+describe("merged csv", () => {
+  const ctx = (county: string) => ({ county, batch: 1, pass: 1, scrapedAt: "2026-12-09" });
+  const a = toCsv([{ title: "A", placeId: "p1" }, { title: "B", placeId: "p2" }], ctx("Apache"));
+  const b = toCsv([{ title: "B again", placeId: "p2" }, { title: "C" }, { title: "D" }], ctx("Cochise"));
+
+  it("joins counties under one header and keeps a repeated Place ID once", () => {
+    const { csv, rows, duplicates } = mergeCsvs([a, b]);
+    expect(rows).toBe(4);
+    expect(duplicates).toBe(1);
+    expect(csv.charCodeAt(0)).toBe(0xfeff);
+    expect(csv.split("\n")[0].replace("﻿", "")).toBe(CSV_HEADERS.join(","));
+    expect(csv).not.toContain("B again");
+    expect(csv).toContain("Cochise");
   });
 });
 

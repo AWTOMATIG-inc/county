@@ -85,6 +85,30 @@ export function toCsv(
   return stringify(rows, { bom: true, header: true, columns: CSV_HEADERS });
 }
 
+/**
+ * Joins several county CSVs into one with the same headers. A business that shows up in
+ * two counties (same Place ID) is kept once, at its first appearance. Rows without a
+ * Place ID are always kept.
+ */
+export function mergeCsvs(csvs: string[]): { csv: string; rows: number; duplicates: number } {
+  const seen = new Set<string>();
+  const rows: string[][] = [];
+  let duplicates = 0;
+  for (const text of csvs) {
+    const parsed = parse(text, { bom: true, columns: true, skip_empty_lines: true }) as Record<string, string>[];
+    for (const r of parsed) {
+      const id = r["Place ID"];
+      if (id && seen.has(id)) {
+        duplicates++;
+        continue;
+      }
+      if (id) seen.add(id);
+      rows.push(CSV_HEADERS.map((h) => r[h] ?? ""));
+    }
+  }
+  return { csv: stringify(rows, { bom: true, header: true, columns: CSV_HEADERS }), rows: rows.length, duplicates };
+}
+
 /** Reads the Place ID column from an earlier pass's CSV. */
 export function placeIdsFromCsv(csv: string): Set<string> {
   const rows = parse(csv, { bom: true, columns: true, skip_empty_lines: true }) as Record<string, string>[];

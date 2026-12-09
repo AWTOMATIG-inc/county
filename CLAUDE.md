@@ -72,7 +72,7 @@ TypeScript is pinned to 5.9 because Next needs the TS JS API, which TS 7 doesn't
 | `lib/clean.ts` | Cleaning rules (keeps rows whose state is the scraped state's name or code, or blank), CSV writer (BOM, exact headers), Place ID reader for the pass 2 dedupe |
 | `lib/keys.ts` | `.env` parser and key-error detection |
 | `lib/state.ts` | `data/{state}/state.json`, with batch gates, statuses and key spend stored per pass |
-| `app/api/{status,action,download,download-all}` | API routes, all taking `?state=<slug>` (action takes `state` in the body; default `new-york`). Status never includes tokens. `download-all?state=s&pass=n` zips a pass, and adding `&batch=n` zips one batch. The `refresh-keys` action re-reads balances. |
+| `app/api/{status,action,download,download-all,download-merged}` | API routes, all taking `?state=<slug>` (action takes `state` in the body; default `new-york`). Status never includes tokens. `download-all?state=s&pass=n` zips a pass, and adding `&batch=n` zips one batch. `download-merged?state=s&pass=n` returns one CSV named after the state (the header's **Download all** button); a Place ID found in two counties is kept once. The `refresh-keys` action re-reads balances. |
 | `components/Dashboard.tsx` | The whole UI, polling `/api/status?state=` every 2s. The state choice is kept in `?state=` and localStorage. |
 
 **To add a state:** copy `config/regions/arkansas.ts`, fill in counties, tiers and batches,
