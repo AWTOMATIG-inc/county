@@ -10,15 +10,17 @@ import { KENTUCKY } from "./kentucky";
 import { MAINE } from "./maine";
 import { MASSACHUSETTS } from "./massachusetts";
 import { MICHIGAN } from "./michigan";
+import { MISSOURI } from "./missouri";
 import { NEW_YORK } from "./new-york";
 import { RHODE_ISLAND } from "./rhode-island";
+import { TEXAS } from "./texas";
 import { WISCONSIN } from "./wisconsin";
 import type { Region, TierName } from "./types";
 
 export type { Region, TierName } from "./types";
 
 /** Every state the app knows. To add one: write a file like arkansas.ts and list it here. */
-export const REGIONS: Region[] = [NEW_YORK, ARKANSAS, FLORIDA, RHODE_ISLAND, DELAWARE, MICHIGAN, COLORADO, ARIZONA, ALABAMA, KENTUCKY, CALIFORNIA, MAINE, MASSACHUSETTS, IOWA, WISCONSIN];
+export const REGIONS: Region[] = [NEW_YORK, ARKANSAS, FLORIDA, RHODE_ISLAND, DELAWARE, MICHIGAN, COLORADO, ARIZONA, ALABAMA, KENTUCKY, CALIFORNIA, MAINE, MASSACHUSETTS, IOWA, WISCONSIN, TEXAS, MISSOURI];
 
 export const DEFAULT_REGION = NEW_YORK.slug;
 

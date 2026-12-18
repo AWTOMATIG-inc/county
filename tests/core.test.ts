@@ -31,7 +31,7 @@ const sizes = (r: Region, b: number) =>
 describe("config", () => {
   it("validates every state", () => {
     expect(() => validateConfig()).not.toThrow();
-    expect(REGIONS.map((r) => r.slug)).toEqual(["new-york", "arkansas", "florida", "rhode-island", "delaware", "michigan", "colorado", "arizona", "alabama", "kentucky", "california", "maine", "massachusetts", "iowa", "wisconsin"]);
+    expect(REGIONS.map((r) => r.slug)).toEqual(["new-york", "arkansas", "florida", "rhode-island", "delaware", "michigan", "colorado", "arizona", "alabama", "kentucky", "california", "maine", "massachusetts", "iowa", "wisconsin", "texas", "missouri"]);
   });
 
   it("New York keeps its 62 counties and original batch split", () => {
@@ -57,7 +57,7 @@ describe("config", () => {
     expect(AL.tiers.small.counties[0]).toBe("Autauga");
   });
 
-  it("Kentucky, California, Maine, Massachusetts, Iowa and Wisconsin have the right county counts, caps and a batch 1 test county", () => {
+  it("Kentucky, California, Maine, Massachusetts, Iowa, Wisconsin, Texas and Missouri have the right county counts, caps and a batch 1 test county", () => {
     const cases: [string, number, number[], string][] = [
       ["kentucky", 120, [250, 100, 60], "Adair"],
       ["california", 58, [600, 300, 60], "Alpine"],
@@ -65,6 +65,8 @@ describe("config", () => {
       ["massachusetts", 14, [400, 150, 60], "Dukes"],
       ["iowa", 99, [300, 100, 60], "Adair"],
       ["wisconsin", 72, [400, 150, 60], "Adams"],
+      ["texas", 254, [700, 250, 60], "Anderson"],
+      ["missouri", 115, [400, 150, 60], "Adair"],
     ];
     for (const [slug, n, caps, test] of cases) {
       const r = getRegion(slug);
